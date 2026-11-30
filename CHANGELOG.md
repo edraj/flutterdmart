@@ -1,3 +1,9 @@
+## 3.1.0
+**Compatibility:** `append` needs csdmart >= 1.8.3; the rest is unchanged.
+
+### Added
+- **`Dmart.append(spaceName:, subpath:, shortname:, resourceType:, lines: | rows:)`** adds lines (JSON values, one per line) to a jsonl attachment, or rows (lists of cells, as many as the header has columns) to a csv one, at its end. It answers the record's attributes: `appended`, the file's new `length` in bytes and its `checksum`. `RequestType.append` comes with it; an app that `switch`es over `RequestType` without a `default` needs a case for it.
+
 ## 3.0.1
 **Compatibility:** a Flutter package now: it needs the Flutter SDK (>= 3.41, Dart >= 3.11), for the device's passkey API. The second-factor calls need csdmart >= 1.8.1; the rest is unchanged.
 
