@@ -1,3 +1,9 @@
+## 3.2.0
+**Compatibility:** unchanged. `execute` calls the `excute` route, which both the Python server and csdmart answer.
+
+### Added
+- **`Dmart.execute(spaceName:, subpath:, shortname:, params:, limit:, offset:, scope:)`** runs a query saved in Dmart (a `query`, `report` or `api` entry) and answers its records as `query` does. The saved query keeps its filters and its order; `params` fill the `$name` placeholders in its search, and `limit` and `offset` replace its paging. `scope: "public"` runs it anonymously, where the server answers every failure with the same 404 "task not found"; `scope: "managed"` reports the real error.
+
 ## 3.1.0
 **Compatibility:** `append` needs csdmart >= 1.8.3; the rest is unchanged.
 
