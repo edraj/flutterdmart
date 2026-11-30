@@ -655,6 +655,52 @@ class Dmart {
     }
   }
 
+  /// Runs the query saved at [spaceName] / [subpath] / [shortname] and answers
+  /// its records, as [query] does. The saved query decides its filters and its
+  /// order; [params] fill the `$name` placeholders in its search, and [limit]
+  /// and [offset] replace its paging. With `scope: "public"` it runs
+  /// anonymously, and the server then answers every failure (no such query, a
+  /// placeholder left empty, a value it refuses) with the same 404
+  /// "task not found"; `scope: "managed"` reports the real error.
+  static Future<(ActionResponse?, Error?)> execute({
+    required String spaceName,
+    required String subpath,
+    required String shortname,
+    Map<String, dynamic> params = const {},
+    int? limit,
+    int? offset,
+    String scope = "managed",
+    Map<String, dynamic>? extra,
+  }) async {
+    if (token == null && scope == "managed") {
+      throw DmartException(
+        DmartExceptionEnum.NOT_VALID_TOKEN,
+        DmartExceptionMessages.messages[DmartExceptionEnum.NOT_VALID_TOKEN]!,
+      );
+    }
+    try {
+      // "excute" is the route's name on the Python server, and csdmart keeps it.
+      final response = await _dio.post(
+        '/$scope/excute/query/$spaceName',
+        data: {
+          'resource_type': 'content',
+          'subpath': subpath,
+          'shortname': shortname,
+          'attributes': {
+            ...params,
+            'limit': ?limit,
+            'offset': ?offset,
+          },
+        },
+        options: Options(headers: {...headers, "Authorization": "Bearer $token"}, extra: extra),
+      );
+
+      return (ActionResponse.fromJson(response.data), null);
+    } on DioException catch (e) {
+      return (null, _returnExceptionError(e));
+    }
+  }
+
   /// Requests an action with the given [ActionRequest].
   static Future<(ActionResponse?, Error?)> request(ActionRequest action) async {
     _isTokenNull();
