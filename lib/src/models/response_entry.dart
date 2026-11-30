@@ -17,6 +17,11 @@ class ResponseEntry extends MetaExtended {
   final List<dynamic>? acl;
   final Map<String, dynamic>? attachments;
 
+  /// csdmart 1.9.0+: the record's revision. Send it back as
+  /// `attributes['revision']` on an update, patch or delete, and the request
+  /// is refused with CONFLICT (409) when the record has changed since.
+  final int? revision;
+
   ResponseEntry({
     String? email,
     String? msisdn,
@@ -40,6 +45,7 @@ class ResponseEntry extends MetaExtended {
     this.payload,
     this.acl,
     this.attachments,
+    this.revision,
   }) : super(
          email: email,
          msisdn: msisdn,
@@ -81,6 +87,7 @@ class ResponseEntry extends MetaExtended {
           json['attachments'] != null
               ? Map<String, dynamic>.from(json['attachments'])
               : null,
+      revision: json['revision'],
     );
 
     if (json['displayname'] != null) {
@@ -122,6 +129,7 @@ class ResponseEntry extends MetaExtended {
       'attachments': attachments,
       'displayname': displayname?.toJson(),
       'description': description?.toJson(),
+      if (revision != null) 'revision': revision,
     };
   }
 }

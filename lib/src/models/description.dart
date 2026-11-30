@@ -1,11 +1,16 @@
+import 'package:dmart/src/models/translation.dart';
+
 class Description {
   String? en;
   String? ar;
   String? ku;
 
-  Description({this.en, this.ar, this.ku});
+  /// The other languages it holds (csdmart 1.9.0+), by code: `{'fr': 'Bonjour'}`.
+  Map<String, String> others;
 
-  Description.fromJson(Map<String, dynamic> json) {
+  Description({this.en, this.ar, this.ku, Map<String, String>? others}) : others = others ?? {};
+
+  Description.fromJson(Map<String, dynamic> json) : others = Translation.othersIn(json) {
     en = json['en'];
     ar = json['ar'];
     ku = json['ku'];
@@ -13,6 +18,6 @@ class Description {
 
   /// Converts the Description object to a JSON object.
   Map<String, dynamic> toJson() {
-    return {'ar': ar, 'en': en, 'ku': ku};
+    return {'ar': ar, 'en': en, 'ku': ku, ...others};
   }
 }
