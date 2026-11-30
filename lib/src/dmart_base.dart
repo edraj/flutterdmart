@@ -673,6 +673,50 @@ class Dmart {
     }
   }
 
+  /// Adds [lines] (JSON values, one per line) to a jsonl attachment, or [rows]
+  /// (lists of cells, as many as the header has columns) to a csv one, at its
+  /// end (csdmart 1.8.3+), for whoever may update it. Pass one of the two.
+  /// Appends made at the same time are all kept. Answers the record's
+  /// attributes: `appended` (how many), the file's new `length` in bytes and
+  /// its `checksum`.
+  static Future<(Map<String, dynamic>?, Error?)> append({
+    required String spaceName,
+    required String subpath,
+    required String shortname,
+    required ResourceType resourceType,
+    List<dynamic>? lines,
+    List<List<dynamic>>? rows,
+  }) async {
+    if ((lines == null) == (rows == null)) {
+      throw ArgumentError('append takes one of lines or rows');
+    }
+    _isTokenNull();
+    final action = ActionRequest(
+      spaceName: spaceName,
+      requestType: RequestType.append,
+      records: [
+        ActionRequestRecord(
+          resourceType: resourceType,
+          subpath: subpath,
+          shortname: shortname,
+          attributes: lines != null ? {'lines': lines} : {'rows': rows},
+        ),
+      ],
+    );
+    try {
+      final response = await _dio.post(
+        '/managed/request',
+        data: action.toJson(),
+        options: Options(headers: {...headers, "Authorization": "Bearer $token"}),
+      );
+      final records = response.data['records'];
+      final attributes = records is List && records.isNotEmpty ? records.first['attributes'] : null;
+      return (attributes is Map ? Map<String, dynamic>.from(attributes) : <String, dynamic>{}, null);
+    } on DioException catch (e) {
+      return (null, _returnExceptionError(e));
+    }
+  }
+
   /// Retrieves the entry with the given [RetrieveEntryRequest].
   static Future<(ResponseEntry?, Error?)> retrieveEntry(
     RetrieveEntryRequest request, {

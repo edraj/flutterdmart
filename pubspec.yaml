@@ -1,6 +1,6 @@
 name: dmart
 description: The Dmart client for Flutter apps, on dio, with security keys and passkeys through the device's own passkey API.
-version: 3.0.1
+version: 3.1.0
 repository: https://github.com/edraj/flutterdmart
 
 platforms:
