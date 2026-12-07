@@ -1,3 +1,9 @@
+## 3.3.0
+**Compatibility:** `kind` needs csdmart >= 1.8.2; the rest is unchanged, and calls without it work as before.
+
+### Added
+- **`Dmart.addSecurityKey(proof, kind:)`:** `kind` is `KeyKind.securityKey` or `KeyKind.passkey`, sent as dmart's `?kind=`: the kind of key the device offers first. Left out, nothing changes.
+
 ## 3.2.0
 **Compatibility:** unchanged. `execute` calls the `excute` route, which both the Python server and csdmart answer.
 
