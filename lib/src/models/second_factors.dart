@@ -61,6 +61,18 @@ class SecondFactorStep {
   bool get wantsAppCode => factors.contains('totp');
 }
 
+/// The kind of key being added (csdmart >= 1.8.2): a hardware security key,
+/// or a passkey synced by the phone or a password manager.
+enum KeyKind {
+  securityKey('security-key'),
+  passkey('passkey');
+
+  const KeyKind(this.wire);
+
+  /// The value dmart's `?kind=` takes.
+  final String wire;
+}
+
 /// The proof a change to an account's second factors carries: the password,
 /// and once the account has a key, that key's answer to a proof challenge
 /// ([Dmart.securityKeyProof]); with an app and no key, the app's code. An

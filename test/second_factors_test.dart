@@ -193,6 +193,27 @@ void main() {
     expect((body(1)['webauthn'] as Map)['challenge_id'], 'r1');
   });
 
+  test('the kind of key goes in the query string, and nothing without one', () async {
+    final options = {
+      '/user/passkeys/register-options': [
+        (200, {'status': 'success', 'attributes': {'challenge_id': 'r1', 'options': {'challenge': 'Cg'}}}),
+      ],
+    };
+    serve(options);
+    Dmart.token = 'tok';
+    await Dmart.addSecurityKey(const SecondFactorProof(password: 'pw'), device: _FakeKey(), kind: KeyKind.securityKey);
+    expect(adapter.requests[0].queryParameters, {'kind': 'security-key'});
+
+    serve({
+      '/user/passkeys/register-options': [
+        (200, {'status': 'success', 'attributes': {'challenge_id': 'r2', 'options': {'challenge': 'Cg'}}}),
+      ],
+    });
+    Dmart.token = 'tok';
+    await Dmart.addSecurityKey(const SecondFactorProof(password: 'pw'), device: _FakeKey());
+    expect(adapter.requests[0].queryParameters, isEmpty);
+  });
+
   test('PlatformPasskeys hands dmart\'s options to the plugin and its credential back as dmart takes it', () async {
     final phone = _FakePlugin();
     final device = PlatformPasskeys(phone);

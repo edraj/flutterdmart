@@ -259,13 +259,14 @@ class Dmart {
 
   // A second-factor call (`/user/passkeys/*`, `/user/totp/*`): its
   // `attributes`, or the error.
-  static Future<(Map<String, dynamic>?, Error?)> _secondFactorCall(String path, {Map<String, dynamic>? body}) async {
+  static Future<(Map<String, dynamic>?, Error?)> _secondFactorCall(String path,
+      {Map<String, dynamic>? body, Map<String, dynamic>? query}) async {
     _isTokenNull();
     try {
       final options = Options(headers: {...headers, "Authorization": "Bearer $token"});
       final response = body == null
-          ? await _dio.get(path, options: options)
-          : await _dio.post(path, data: body, options: options);
+          ? await _dio.get(path, options: options, queryParameters: query)
+          : await _dio.post(path, data: body, options: options, queryParameters: query);
       final attributes = response.data['attributes'];
       return (attributes is Map ? Map<String, dynamic>.from(attributes) : <String, dynamic>{}, null);
     } on DioException catch (e) {
@@ -294,13 +295,16 @@ class Dmart {
 
   /// Adds a security key or passkey to the signed-in account through [device]
   /// (the phone's own passkey API by default). The account's first second factor comes with ten
-  /// recovery codes, shown once; they are the first value.
+  /// recovery codes, shown once; they are the first value. [kind] (csdmart >= 1.8.2) is the kind
+  /// of key the device offers first; left out, it asks for neither in particular.
   static Future<(List<String>?, Error?)> addSecurityKey(
     SecondFactorProof proof, {
     String? name,
     PasskeyDevice? device,
+    KeyKind? kind,
   }) async {
-    final (begun, error) = await _secondFactorCall('/user/passkeys/register-options', body: proof.toJson());
+    final (begun, error) = await _secondFactorCall('/user/passkeys/register-options',
+        body: proof.toJson(), query: kind == null ? null : {'kind': kind.wire});
     if (begun == null) return (null, error);
     final challenge = KeyChallenge.fromJson(begun);
     final Map<String, dynamic> credential;
