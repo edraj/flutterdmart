@@ -53,6 +53,9 @@ class ResponseRecordAttributes {
   final Payload? payload;
   final String? slug;
 
+  /// csdmart 1.9.0+: the record's revision (see [ResponseEntry.revision]).
+  final int? revision;
+
   ResponseRecordAttributes({
     this.isActive,
     this.displayname,
@@ -63,6 +66,7 @@ class ResponseRecordAttributes {
     this.ownerShortname,
     this.payload,
     this.slug,
+    this.revision,
   });
 
   factory ResponseRecordAttributes.fromJson(Map<String, dynamic> json) {
@@ -74,6 +78,7 @@ class ResponseRecordAttributes {
       slug: json['slug'],
       ownerShortname: json['owner_shortname'],
       payload: json['payload'] != null ? Payload.fromJson(Map<String, dynamic>.from(json['payload'])) : null,
+      revision: json['revision'],
     );
 
     if (json['displayname'] != null) {
@@ -107,6 +112,9 @@ class ResponseRecordAttributes {
     }
     if (payload != null) {
       data['payload'] = payload!.toJson();
+    }
+    if (revision != null) {
+      data['revision'] = revision;
     }
     return data;
   }
