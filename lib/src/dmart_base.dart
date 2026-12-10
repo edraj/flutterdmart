@@ -659,6 +659,27 @@ class Dmart {
     }
   }
 
+  /// Natural-language search (`POST /managed/semantic-search`): the entries
+  /// nearest the meaning of [SemanticSearchRequest.query] that the caller may
+  /// read. The server needs pgvector and an embedding provider.
+  /// [SemanticSearchRequest.search] narrows the hits with `@field:value`
+  /// selectors, and [SemanticSearchRequest.facets] counts the values of up to
+  /// 10 fields over them, into [SemanticSearchResponse.facets] (both
+  /// csdmart >= 1.8.8).
+  static Future<(SemanticSearchResponse?, Error?)> semanticSearch(SemanticSearchRequest request) async {
+    _isTokenNull();
+    try {
+      final response = await _dio.post(
+        '/managed/semantic-search',
+        data: request.toJson(),
+        options: Options(headers: {...headers, "Authorization": "Bearer $token"}),
+      );
+      return (SemanticSearchResponse.fromJson(response.data), null);
+    } on DioException catch (e) {
+      return (null, _returnExceptionError(e));
+    }
+  }
+
   /// Runs the query saved at [spaceName] / [subpath] / [shortname] and answers
   /// its records, as [query] does. The saved query decides its filters and its
   /// order; [params] fill the `$name` placeholders in its search, and [limit]
