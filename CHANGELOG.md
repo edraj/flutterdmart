@@ -1,3 +1,11 @@
+## 3.5.0
+**Compatibility:** for csdmart 1.9.0 and later. With an earlier server, a translation keeps only `en`, `ar` and `ku`, and `revision` is null.
+
+### Added
+- **Translations in every language csdmart knows.** `Translation`, `Displayname` and `Description` keep the languages other than `en`, `ar` and `ku` in `others`, by code, and write them back; `Translation['fr']` reads any of them. `languageCodes` lists the 28 codes csdmart 1.9.0 knows: `en`, `ar`, `ku`, `fr`, `tr`, `de`, `es`, `it`, `pt`, `nl`, `ru`, `uk`, `pl`, `el`, `sv`, `zh`, `ja`, `ko`, `hi`, `ur`, `bn`, `id`, `ms`, `fa`, `he`, `hy`, `az` and `syr`. csdmart 1.9.0 refuses any other key on `/managed/request`, `/user/create` and `/user/profile`.
+- **`Language`** gains the 23 new ones, by name (`german`, `spanish`, ..., `syriac`). A profile whose language was one of them failed to parse before. An app that `switch`es over `Language` without a `default` needs cases for them.
+- **`revision`** on `ResponseEntry` and `ResponseRecordAttributes`: the record's revision. Send it back as `attributes['revision']` on an update, patch or delete, and that record fails with `CONFLICT` (409, inside the request's 430) when it has changed since.
+
 ## 3.4.0
 **Compatibility:** semantic search needs a csdmart with pgvector and an embedding provider set up; `SemanticSearchMode.hybrid` needs 1.7.14+, `search` and `facets` 1.8.8+. Nothing existing changes.
 
