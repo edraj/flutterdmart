@@ -1,3 +1,9 @@
+## 3.4.0
+**Compatibility:** semantic search needs a csdmart with pgvector and an embedding provider set up; `SemanticSearchMode.hybrid` needs 1.7.14+, `search` and `facets` 1.8.8+. Nothing existing changes.
+
+### Added
+- **`Dmart.semanticSearch(SemanticSearchRequest)`** searches by meaning through `POST /managed/semantic-search`. The request takes `query`, and optionally `spaceName`, `subpath`, `resourceTypes`, `limit`, `mode` (`SemanticSearchMode.vector` or `.hybrid`), `search` (`@field:value` selectors every hit must meet) and `facets` (fields to count). `SemanticSearchResponse` carries the hits (`SemanticSearchHit`: `similarity`, `uri`, `spaceName`, `foundBy`, and the raw `attributes`), `returned`, `matched`, and `facets` as `{field: [FacetCount(value, count)]}`.
+
 ## 3.3.0
 **Compatibility:** `kind` needs csdmart >= 1.8.2; the rest is unchanged, and calls without it work as before.
 
